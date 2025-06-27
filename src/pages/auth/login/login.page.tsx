@@ -1,5 +1,5 @@
-const LoginPage = () => {
-    return <div>LoginPage</div>;
+const ProjectsPage = () => {
+    return <div>ProjectsPage</div>;
 };
 
-export const Component = LoginPage;
+export const Component = ProjectsPage;

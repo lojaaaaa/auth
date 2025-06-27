@@ -3,6 +3,7 @@ import { createBrowserRouter, Outlet, redirect } from 'react-router-dom';
 import { ROUTES } from '@/shared/model/routes';
 
 import { protectedLoader, ProtectedRoute } from './protected-route';
+import { Providers } from '../providers/providers';
 
 export const MainLayout = () => (
     <div className="h-full w-full">
@@ -14,7 +15,11 @@ export const MainLayout = () => (
 
 export const router = createBrowserRouter([
     {
-        element: <MainLayout />,
+        element: (
+            <Providers>
+                <MainLayout />
+            </Providers>
+        ),
         children: [
             {
                 loader: protectedLoader,
