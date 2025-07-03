@@ -1,24 +1,47 @@
-import { Outlet, redirect } from 'react-router-dom';
-import { Navigate } from 'react-router-dom';
+import { Navigate, Outlet, redirect, useLocation } from 'react-router-dom';
 
+import { useAuthStore } from '@/feature/auth';
+import { type UserRole, UserRoles } from '@/shared/api';
+import { checkRoleAccess, getToken } from '@/shared/lib/utils';
 import { ROUTES } from '@/shared/model/routes';
 
-export function ProtectedRoute() {
-    const session = false;
+export const ProtectedRoute = ({
+    requiredRole = 'user',
+}: {
+    requiredRole?: UserRole;
+}) => {
+    const location = useLocation();
+    const { isAuthenticated, role } = useAuthStore();
 
-    if (!session) {
-        return <Navigate to={ROUTES.LOGIN} />;
+    if (requiredRole === UserRoles.GUEST) {
+        return isAuthenticated ? (
+            <Navigate to={ROUTES.PROJECTS} replace />
+        ) : (
+            <Outlet />
+        );
+    }
+
+    if (!isAuthenticated) {
+        return (
+            <Navigate to={ROUTES.LOGIN} state={{ from: location }} replace />
+        );
+    }
+
+    const hasAccess = checkRoleAccess(role, requiredRole);
+
+    if (!hasAccess) {
+        return <Navigate to={location.state?.from || ROUTES.HOME} replace />;
     }
 
     return <Outlet />;
-}
+};
 
-export async function protectedLoader() {
-    const token = false;
+export const protectedLoader = async () => {
+    const token = getToken();
 
     if (!token) {
         return redirect(ROUTES.LOGIN);
     }
 
     return null;
-}
+};
